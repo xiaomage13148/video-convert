@@ -26,7 +26,7 @@ function createWindow() {
     minWidth: 960,
     minHeight: 640,
     frame: false,
-    backgroundColor: '#0F0F1A',
+    backgroundColor: '#141415',
     titleBarStyle: 'hidden',
     icon: app.isPackaged
       ? path.join(process.resourcesPath, 'icon.png')

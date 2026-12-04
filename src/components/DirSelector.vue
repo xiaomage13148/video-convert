@@ -74,45 +74,41 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="glass-panel px-4 py-3.5" aria-label="视频来源">
-    <div class="flex items-center justify-between mb-3">
-      <div class="flex items-center gap-2.5">
-        <span class="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10 text-violet-300"><FolderOpen :size="14"/></span>
-        <h1 class="panel-title">视频来源</h1>
-        <span class="text-[11px] text-slate-400">选择目录，批量转换视频</span>
-      </div>
-      <span class="text-[10px] tracking-wider text-slate-500">本地处理 · 文件无需上传</span>
+  <section aria-labelledby="workspace-title">
+    <div class="workspace-heading">
+      <h1 id="workspace-title">批量视频转换</h1>
+      <span class="meta">本地处理 · 文件无需上传</span>
     </div>
-    <div class="flex items-center gap-3">
-      <button :disabled="filesStore.isLoading" class="ui-button ui-button-primary h-10 px-4" @click="selectDirectory">
-        <Loader2 v-if="filesStore.isLoading" :size="16" class="animate-spin"/>
-        <FolderOpen v-else :size="16"/>
-        {{ filesStore.isLoading ? '正在扫描…' : '选择目录' }}
-      </button>
 
-      <div ref="recentMenu" class="flex-1 min-w-0 relative">
-        <button class="field flex items-center gap-2 w-full h-10 text-left" :aria-expanded="showRecent"
-                aria-controls="recent-directories" :title="filesStore.currentDir || '最近使用的目录'" @click="loadRecentDirs">
-          <FolderOpen :size="14" class="shrink-0 text-slate-500"/>
-          <span v-if="filesStore.currentDir" class="truncate">{{ filesStore.currentDir }}</span>
-          <span v-else class="text-slate-400">选择视频所在目录，或拖放文件夹到窗口</span>
-          <ChevronDown :size="14" :class="{'rotate-180': showRecent}" class="ml-auto shrink-0 text-slate-400 transition-transform"/>
+    <div class="surface source-panel">
+      <span class="source-label">视频来源</span>
+      <div ref="recentMenu" class="source-location">
+        <button class="field directory-trigger" :aria-expanded="showRecent" aria-controls="recent-directories"
+                :aria-label="filesStore.currentDir ? `当前目录：${filesStore.currentDir}，查看最近使用的目录` : '最近使用的目录'"
+                :title="filesStore.currentDir || '最近使用的目录'" @click="loadRecentDirs">
+          <FolderOpen/>
+          <span class="truncate-text" :class="{'meta': !filesStore.currentDir}">{{ filesStore.currentDir || '未选择目录' }}</span>
+          <ChevronDown class="directory-chevron" :class="{'is-open': showRecent}"/>
         </button>
-        <div v-if="showRecent" id="recent-directories"
-             class="absolute top-full left-0 right-0 mt-2 rounded-xl border border-white/10 bg-[#202030] p-1.5 z-[100] shadow-xl">
-          <div class="px-2.5 py-2 text-[11px] text-slate-400 flex items-center gap-1.5"><Clock :size="12"/>最近使用</div>
+        <div v-if="showRecent" id="recent-directories" class="popover directory-menu">
+          <div class="directory-menu-caption meta"><Clock/>最近使用</div>
           <button v-for="dir in filesStore.recentDirs" :key="dir" :title="dir"
-                  class="w-full text-left px-2.5 py-2 text-xs text-slate-300 hover:bg-white/5 rounded-md truncate"
-                  @click="useRecentDir(dir)">{{ dir }}</button>
-          <p v-if="!filesStore.recentDirs.length" class="px-2.5 py-3 text-xs text-slate-400">暂无最近使用的目录</p>
+                  class="directory-option truncate-text" @click="useRecentDir(dir)">{{ dir }}</button>
+          <p v-if="!filesStore.recentDirs.length" class="directory-menu-caption meta">暂无最近使用的目录</p>
         </div>
       </div>
 
-      <label class="flex shrink-0 items-center gap-2 text-xs text-slate-300 cursor-pointer px-1">
-        <input :checked="recursiveScan" :disabled="filesStore.isLoading" class="w-3.5 h-3.5 rounded" type="checkbox" @change="toggleRecursive"/>
+      <button :disabled="filesStore.isLoading" :class="{'ui-button-primary': !filesStore.currentDir}"
+              class="ui-button" @click="selectDirectory">
+        <Loader2 v-if="filesStore.isLoading" class="is-spinning"/>
+        {{ filesStore.isLoading ? '正在扫描…' : '选择目录' }}
+      </button>
+
+      <label class="recursive-option">
+        <input :checked="recursiveScan" :disabled="filesStore.isLoading" class="ui-checkbox" type="checkbox" @change="toggleRecursive"/>
         包含子目录
       </label>
+      <p v-if="scanError" class="source-error tone-error" role="alert" :title="scanError">{{ scanError }}</p>
     </div>
-    <div v-if="scanError" role="alert" class="mt-3 px-3 py-2 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-300">{{ scanError }}</div>
   </section>
 </template>

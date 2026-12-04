@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {onMounted, onUnmounted, ref, toRaw} from 'vue';
+import {FolderOpen} from 'lucide-vue-next';
 import {useFilesStore} from '@/stores/files';
 import {useConvertStore} from '@/stores/convert';
 import {useSettingsStore} from '@/stores/settings';
@@ -144,57 +145,27 @@ async function handleRetry() {
 </script>
 
 <template>
-  <div
-      :class="{ 'drag-highlight': isDragOver }"
-      class="workspace flex flex-col flex-1 overflow-hidden"
-  >
-    <!-- 目录选择 -->
-    <div class="relative z-30 shrink-0">
-      <DirSelector/>
-    </div>
+  <main class="workspace">
+    <DirSelector class="source-area"/>
+    <GlobalProgress/>
+    <ControlBar
+        @cancel="handleCancel"
+        @pause="handlePause"
+        @resume="handleResume"
+        @retry="handleRetry"
+        @start="handleStart"
+        @open-settings="showSettings = true"
+    />
+    <FileList/>
+    <LogPanel/>
+  </main>
 
-    <!-- 全局进度 -->
-    <GlobalProgress class="shrink-0"/>
+  <SettingsPanel v-if="showSettings" @close="showSettings = false"/>
 
-    <!-- 控制栏 -->
-    <div class="shrink-0">
-      <ControlBar
-          @cancel="handleCancel"
-          @pause="handlePause"
-          @resume="handleResume"
-          @retry="handleRetry"
-          @start="handleStart"
-          @open-settings="showSettings = true"
-      />
-    </div>
-
-    <!-- 文件列表 -->
-    <div class="flex-1 min-h-0 overflow-hidden">
-      <FileList/>
-    </div>
-
-    <!-- 日志面板 -->
-    <div class="shrink-0">
-      <LogPanel/>
-    </div>
-
-    <!-- 设置面板 -->
-    <SettingsPanel v-if="showSettings" @close="showSettings = false"/>
-
-    <!-- 拖拽覆盖层 -->
-    <div
-        v-if="isDragOver"
-        class="fixed inset-0 z-40 bg-primary/5 border-2 border-dashed border-primary/40 flex items-center justify-center pointer-events-none"
-    >
-      <div class="text-center animate-pulse-glow p-8 glass-panel">
-        <svg class="mx-auto mb-3 text-primary-lighter" fill="none" height="48" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-             stroke-width="1.5" viewBox="0 0 24 24" width="48">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="17 8 12 3 7 8"/>
-          <line x1="12" x2="12" y1="3" y2="15"/>
-        </svg>
-        <p class="text-primary-lighter font-medium">拖放视频目录到此处</p>
-      </div>
+  <div v-if="isDragOver" class="drop-overlay" aria-hidden="true">
+    <div class="drop-message">
+      <FolderOpen/>
+      放开鼠标以扫描视频目录
     </div>
   </div>
 </template>

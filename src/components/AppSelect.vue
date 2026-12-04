@@ -44,17 +44,17 @@ function close() {
 function positionMenu() {
   const rect = trigger.value?.getBoundingClientRect();
   if (!rect) return;
-  const gap = 6;
-  const margin = 10;
+  const gap = 8;
+  const margin = 12;
   const below = window.innerHeight - rect.bottom - gap - margin;
   const above = rect.top - gap - margin;
-  const desiredHeight = Math.min(props.options.length * 36 + 10, 250);
+  const desiredHeight = Math.min(props.options.length * 36 + 10, 248);
   const openAbove = below < desiredHeight && above > below;
   const width = Math.min(Math.max(rect.width, 150), window.innerWidth - margin * 2);
   menuStyle.value = {
     width: `${width}px`,
     left: `${Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin))}px`,
-    maxHeight: `${Math.max(0, Math.min(250, openAbove ? above : below))}px`,
+    maxHeight: `${Math.max(0, Math.min(248, openAbove ? above : below))}px`,
     ...(openAbove ? {bottom: `${window.innerHeight - rect.top + gap}px`} : {top: `${rect.bottom + gap}px`}),
   };
 }
@@ -161,18 +161,18 @@ onBeforeUnmount(() => {
             :disabled="disabled || !enabledIndices.length" class="field select-trigger" :class="{'is-open': isOpen}"
             @click="isOpen ? close() : open()" @keydown="onKeydown" @blur="close">
       <span class="select-value" :class="{'select-placeholder': !selected}">{{ selected?.label || placeholder }}</span>
-      <ChevronDown :size="14" class="select-chevron" :class="{'is-open': isOpen}" aria-hidden="true"/>
+      <ChevronDown class="select-chevron" :class="{'is-open': isOpen}" aria-hidden="true"/>
     </button>
 
     <Teleport to="body">
       <div v-if="isOpen" :id="listId" ref="menu" role="listbox" :aria-label="ariaLabel"
-           class="select-menu" :style="menuStyle" @pointerdown.prevent>
+           class="popover select-menu" :style="menuStyle" @pointerdown.prevent>
         <div v-for="(option, index) in options" :id="optionId(index)" :key="option.value" role="option"
              :aria-selected="option.value === modelValue" :aria-disabled="option.disabled || undefined" :data-index="index"
              class="select-option" :class="{'is-selected': option.value === modelValue, 'is-active': index === activeIndex, 'is-disabled': option.disabled}"
              @pointermove="!option.disabled && (activeIndex = index)" @click="choose(index)">
           <span class="select-value">{{ option.label }}</span>
-          <Check v-if="option.value === modelValue" :size="14" class="select-check" aria-hidden="true"/>
+          <Check v-if="option.value === modelValue" class="select-check" aria-hidden="true"/>
         </div>
       </div>
     </Teleport>
@@ -181,19 +181,19 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .app-select { min-width: 0; }
-.select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; cursor: pointer; }
-.select-trigger:hover:not(:disabled) { background: #252537; border-color: rgba(167,139,250,.3); }
-.select-trigger.is-open { border-color: #8874d8; box-shadow: 0 0 0 3px rgba(139,92,246,.1); }
-.select-trigger:disabled { opacity: .45; cursor: not-allowed; }
+.select-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; }
+.select-trigger:hover:not(:disabled) { background: var(--raised); border-color: var(--border-strong); }
+.select-trigger.is-open { border-color: var(--border-strong); }
+.select-trigger:disabled { opacity: .5; }
 .select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.select-placeholder { color: #80839d; }
-.select-chevron { flex-shrink: 0; color: #9993b3; transition: transform .15s, color .15s; }
-.select-chevron.is-open { color: #c4b5fd; transform: rotate(180deg); }
-.app-select-small .select-trigger { min-height: 28px; padding: 4px 9px; gap: 12px; font-size: 11px; }
-.select-menu { position: fixed; z-index: 200; overflow-y: auto; overscroll-behavior: contain; padding: 4px; border: 1px solid rgba(167,139,250,.22); border-radius: 10px; background: #222232; box-shadow: 0 12px 36px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.03) inset; color: #d5d4e5; font-size: 12px; }
-.select-option { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
-.select-option.is-selected { background: rgba(139,92,246,.1); color: #d3c5ff; }
-.select-option.is-active { background: rgba(139,92,246,.2); color: #f1ebff; }
-.select-option.is-disabled { opacity: .35; cursor: not-allowed; }
-.select-check { flex-shrink: 0; color: #bda5ff; }
+.select-placeholder { color: var(--muted); }
+.select-chevron { color: var(--muted); transition: transform var(--motion); }
+.select-chevron.is-open { transform: rotate(180deg); }
+.app-select-small .select-trigger { min-height: 32px; padding-block: 4px; }
+.select-menu { position: fixed; z-index: 200; overflow-y: auto; overscroll-behavior: contain; }
+.select-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+.select-option.is-active { background: var(--hover); color: var(--text); }
+.select-option.is-selected { color: var(--text); font-weight: 500; }
+.select-option.is-disabled { opacity: .5; cursor: not-allowed; }
+.select-check { color: var(--text); }
 </style>

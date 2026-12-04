@@ -5,9 +5,9 @@ import HomeView from '@/views/HomeView.vue';
 </script>
 
 <template>
-  <div class="flex flex-col h-screen bg-[#0F0F1A] text-slate-200 overflow-hidden">
+  <div class="app-shell">
     <TitleBar/>
-    <HomeView class="flex-1 overflow-hidden"/>
+    <HomeView/>
     <StatusBar/>
   </div>
 </template>

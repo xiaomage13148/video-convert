@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, nextTick, ref, watch} from 'vue';
 import {useConvertStore} from '@/stores/convert';
-import {ArrowDown, ChevronDown, Download, Search, Terminal, Trash2} from 'lucide-vue-next';
+import {ArrowDown, ChevronRight, Download, Search, Terminal, Trash2} from 'lucide-vue-next';
 import AppSelect from '@/components/AppSelect.vue';
 
 const convertStore = useConvertStore();
@@ -13,7 +13,7 @@ const levelOptions = [
   {value: 'warn', label: '警告'}, {value: 'error', label: '错误'},
 ];
 const autoScroll = ref(true);
-const collapsed = ref(false);
+const collapsed = ref(true);
 const logContainer = ref<HTMLElement | null>(null);
 
 const filteredLogs = computed(() => {
@@ -38,11 +38,11 @@ function formatTime(ts: number): string {
 function levelClass(level: string): string {
   switch (level) {
     case 'error':
-      return 'text-red-400 bg-red-500/10';
+      return 'tone-error';
     case 'warn':
-      return 'text-yellow-400 bg-yellow-500/10';
+      return 'tone-warning';
     default:
-      return 'text-blue-400 bg-blue-500/10';
+      return 'meta';
   }
 }
 
@@ -89,75 +89,34 @@ async function exportLogs() {
 </script>
 
 <template>
-  <section class="glass-panel log-panel flex flex-col overflow-hidden" :class="{'is-collapsed': collapsed}" aria-label="运行日志">
-    <!-- 工具栏 -->
-    <div class="flex shrink-0 items-center gap-2 px-4 py-2 border-b border-white/5">
-      <button class="flex items-center gap-2 mr-auto py-1" :aria-expanded="!collapsed" aria-controls="conversion-logs" @click="collapsed = !collapsed">
-        <Terminal :size="14" class="text-violet-300"/><span class="panel-title">运行日志</span>
-        <span class="count-badge">{{ logCount }}</span>
-        <ChevronDown :size="13" :class="{'-rotate-90': collapsed}" class="text-slate-400 transition-transform"/>
+  <section class="surface log-panel" aria-label="运行日志">
+    <header class="log-heading">
+      <button class="log-toggle" :aria-expanded="!collapsed" aria-controls="conversion-logs" @click="collapsed = !collapsed">
+        <ChevronRight class="disclosure-icon" :class="{'is-open': !collapsed}"/>
+        <Terminal/>
+        <span>运行日志</span>
+        <span class="meta log-count">{{ logCount }} 条</span>
       </button>
-      <div class="relative w-52">
-        <Search :size="12" class="absolute left-2 top-1/2 -translate-y-1/2 text-slate-500"/>
-        <input
-            v-model="searchQuery"
-            class="field !min-h-7 !py-1 !pl-7 w-full !text-[11px]"
-            placeholder="搜索日志…"
-            aria-label="搜索运行日志"
-            type="text"
-        />
+      <div v-if="!collapsed" class="log-tools">
+        <div class="search-field">
+          <Search/>
+          <input v-model="searchQuery" class="field" placeholder="搜索日志" aria-label="搜索运行日志" type="search"/>
+        </div>
+        <AppSelect id="log-level" v-model="levelFilter" :options="levelOptions" size="sm" class="log-filter" aria-label="筛选日志级别"/>
+        <button class="icon-button" :disabled="!logCount" aria-label="导出日志" title="导出日志" @click="exportLogs"><Download/></button>
+        <button class="icon-button" :disabled="!logCount" aria-label="清空日志" title="清空日志" @click="convertStore.clearLogs()"><Trash2/></button>
+        <button class="icon-button" :class="{'is-active': autoScroll}" :aria-pressed="autoScroll"
+                aria-label="自动滚动" title="自动滚动" @click="autoScroll = !autoScroll"><ArrowDown/></button>
       </div>
+    </header>
 
-      <AppSelect id="log-level" v-model="levelFilter" :options="levelOptions" size="sm" class="w-[84px] shrink-0" aria-label="筛选日志级别"/>
-
-      <button
-          class="icon-button !w-7 !h-7"
-          :disabled="!logCount"
-          title="导出日志"
-          @click="exportLogs"
-      >
-        <Download :size="14"/>
-      </button>
-      <button
-          class="icon-button !w-7 !h-7"
-          :disabled="!logCount"
-          title="清空日志"
-          @click="convertStore.clearLogs()"
-      >
-        <Trash2 :size="14"/>
-      </button>
-      <button
-          :class="{'is-active': autoScroll}"
-          :aria-pressed="autoScroll"
-          class="icon-button !w-7 !h-7"
-          title="自动滚动"
-          @click="autoScroll = !autoScroll"
-      >
-        <ArrowDown :size="14"/>
-      </button>
-
-    </div>
-
-    <!-- 日志列表 -->
-    <div v-show="!collapsed" id="conversion-logs" ref="logContainer" class="flex-1 min-h-0 overflow-y-auto px-4 py-2 font-mono text-[11px] space-y-0.5">
-      <div
-          v-for="(log, i) in filteredLogs"
-          :key="i"
-          class="flex items-start gap-3 py-1 px-1 rounded hover:bg-white/5 transition-colors"
-      >
-        <span class="text-slate-400 flex-shrink-0">{{ formatTime(log.timestamp) }}</span>
-        <span
-            :class="levelClass(log.level)"
-            class="px-1 rounded text-[10px] font-medium flex-shrink-0"
-        >
-          {{ levelLabel(log.level) }}
-        </span>
-        <span class="text-slate-400 break-all">{{ log.message }}</span>
+    <div v-show="!collapsed" id="conversion-logs" ref="logContainer" class="log-body">
+      <div v-for="(log, i) in filteredLogs" :key="i" class="log-entry">
+        <time class="data-text meta">{{ formatTime(log.timestamp) }}</time>
+        <span :class="levelClass(log.level)">{{ levelOptions.find(option => option.value === log.level)?.label }}</span>
+        <span class="log-message">{{ log.message }}</span>
       </div>
-      <div v-if="filteredLogs.length === 0" class="flex h-full items-center justify-center gap-2 text-[11px] font-sans text-slate-400">
-        <Terminal :size="14" class="text-slate-500"/>
-        {{ logCount ? '没有匹配的日志，试试其他筛选条件' : '等待转换任务，运行信息将在这里显示' }}
-      </div>
+      <p v-if="!filteredLogs.length" class="log-empty meta">{{ logCount ? '没有匹配的日志' : '开始转换后，运行信息将在这里显示' }}</p>
     </div>
   </section>
 </template>

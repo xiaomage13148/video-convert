@@ -1,53 +1,35 @@
 <script lang="ts" setup>
 import {computed} from 'vue';
 import {useConvertStore} from '@/stores/convert';
-import {CheckCircle2, Clock, Loader2, XCircle} from 'lucide-vue-next';
 
 const convertStore = useConvertStore();
-
-const totalProgress = computed(() => convertStore.totalProgress);
-const hasTasks = computed(() => convertStore.totalCount > 0);
+const totalProgress = computed(() => Math.min(100, Math.max(0, convertStore.totalProgress)));
 </script>
 
 <template>
-  <div v-if="hasTasks" class="glass-panel p-4 animate-slide-up">
-    <!-- 总体进度条 -->
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-sm text-slate-300 font-medium">转换进度</span>
-      <span class="text-sm text-primary-lighter font-mono">{{ totalProgress }}%</span>
+  <section v-if="convertStore.totalCount" class="surface batch-progress" aria-labelledby="batch-progress-title">
+    <div class="batch-progress-reading">
+      <h2 id="batch-progress-title" class="meta">转换进度</h2>
+      <span class="batch-percent data-text">{{ totalProgress }}<span>%</span></span>
     </div>
-    <div class="h-2 bg-white/5 rounded-full overflow-hidden mb-3">
-      <div
-          :style="{ width: `${totalProgress}%` }"
-          class="h-full progress-bar-flow rounded-full transition-all duration-500"
-      />
-    </div>
-
-    <!-- 统计数字 -->
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-1.5">
-        <CheckCircle2 :size="14" class="text-emerald-400"/>
-        <span class="text-xs text-slate-400">成功</span>
-        <span class="text-xs text-emerald-400 font-medium">{{ convertStore.successCount }}</span>
+    <div class="batch-progress-scale">
+      <div class="frame-track" role="progressbar" aria-labelledby="batch-progress-title"
+           :aria-valuenow="totalProgress" aria-valuemin="0" aria-valuemax="100">
+        <div class="frame-track-fill" :style="{transform: `scaleX(${totalProgress / 100})`}"/>
+        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M5 2v8m5-8v8m5-8v8m5-8v8m5-10v12m5-10v8m5-8v8m5-8v8m5-8v8m5-10v12m5-10v8m5-8v8m5-8v8m5-8v8m5-10v12m5-10v8m5-8v8m5-8v8m5-8v8"
+                vector-effect="non-scaling-stroke"/>
+        </svg>
       </div>
-      <div class="flex items-center gap-1.5">
-        <XCircle :size="14" class="text-red-400"/>
-        <span class="text-xs text-slate-400">失败</span>
-        <span class="text-xs text-red-400 font-medium">{{ convertStore.failedCount }}</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <Loader2 :size="14" class="text-blue-400 animate-spin"/>
-        <span class="text-xs text-slate-400">转换中</span>
-        <span class="text-xs text-blue-400 font-medium">{{ convertStore.convertingCount }}</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <Clock :size="14" class="text-slate-500"/>
-        <span class="text-xs text-slate-400">等待中</span>
-        <span class="text-xs text-slate-500 font-medium">{{ convertStore.waitingCount }}</span>
-      </div>
-      <div class="ml-auto text-xs text-slate-500">
+      <span class="meta data-text" :title="`已处理 ${convertStore.completedCount} / ${convertStore.totalCount} 项`">
         {{ convertStore.completedCount }} / {{ convertStore.totalCount }}
-      </div>
+      </span>
     </div>
-  </div>
+    <dl class="batch-stats">
+      <div><dt>转换中</dt><dd class="data-text">{{ convertStore.convertingCount }}</dd></div>
+      <div><dt>等待</dt><dd class="data-text">{{ convertStore.waitingCount }}</dd></div>
+      <div><dt>成功</dt><dd class="data-text" :class="{'tone-success': convertStore.successCount}">{{ convertStore.successCount }}</dd></div>
+      <div><dt>失败</dt><dd class="data-text" :class="{'tone-error': convertStore.failedCount}">{{ convertStore.failedCount }}</dd></div>
+    </dl>
+  </section>
 </template>
