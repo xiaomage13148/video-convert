@@ -1,7 +1,7 @@
 {
   "name": "video-convert-pro",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "视频格式批量转换工具 - CUDA硬件加速",
   "author": "xiaomage",
   "main": "dist-electron/main.js",
