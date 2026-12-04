@@ -65,7 +65,7 @@
 
 ### 必需
 
-- **Node.js** >= 16
+- **Node.js** 22（与 CI 一致）
 - **FFmpeg** — Windows 安装包已内置 `ffmpeg.exe` 和 `ffprobe.exe`，使用时无需额外安装或配置 PATH。开发及打包前需先准备下述资源。
 
 ### 可选
@@ -77,7 +77,7 @@
 ### 安装依赖
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 开发模式
@@ -102,13 +102,31 @@ npm run dev
 npm run electron:build
 ```
 
-使用 electron-builder 打包为 Windows NSIS 安装程序，输出到 `release/` 目录。
+使用 electron-builder 打包为 Windows x64 NSIS 安装程序，输出到 `release/` 目录。此命令只打包，不发布。依赖默认从官方源下载；如需镜像，可在执行前设置 `ELECTRON_MIRROR` 和 `ELECTRON_BUILDER_BINARIES_MIRROR`。
 
 应用图标与标题栏共用 `build/icon.svg`（紫色渐变底、白色摄像机）。运行 `npm run generate-icons` 可生成 `build/icon.png`（1024×1024）及 `build/icon.ico`（16–256 多尺寸）；打包命令会自动生成，并用于 Windows 程序、快捷方式和窗口图标。
 
 构建前会验证两个程序均存在且可执行，再将其复制到安装目录的 `resources/`（`app.asar` 外）。应用优先使用内置程序，再查找系统 PATH 和常见安装目录；检测、视频信息读取和转码共用同一组路径。
 
 运行 `npm run test:ffmpeg` 可验证路径选择与探测逻辑；本地资源就绪时还会在清空 PATH 后执行真实转码测试。
+
+### GitHub Actions 自动打包与发布
+
+- **试打包，不发版**：将工作流合并到默认分支后，在 GitHub 的 **Actions → Windows Build and Release → Run workflow** 手动运行。完成后在该次运行的 **Artifacts** 下载 `windows-x64-installer`，其中包含安装包和 `SHA256SUMS.txt`。
+- **正式发布**：推送与 `package.json` 版本一致的 `vX.Y.Z` 标签。普通提交不触发此工作流。构建和测试通过后，工作流上传所有附件再公开 Release，无需配置个人访问令牌。
+
+例如，配置已合并后，在 `master` 上发布 `v1.0.1`：
+
+```bash
+npm version 1.0.1 --no-git-tag-version
+git add package.json package-lock.json
+git commit -m "chore: release v1.0.1"
+git push origin master
+git tag -a v1.0.1 -m "Release v1.0.1"
+git push origin v1.0.1
+```
+
+Release 包含 `Video-Convert-Pro-1.0.1-win-x64-Setup.exe`、内置 FFmpeg 的对应源码包和 `SHA256SUMS.txt`。安装包未做代码签名，Windows 可能提示未知发布者。不要复用已经公开发布的标签。
 
 ### 仅构建前端
 

@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
@@ -14,6 +13,8 @@ build/*
 out/
 release/
 resources/*.exe
+resources/*.dll
+resources/ffmpeg-licenses/
 
 # IDE
 .idea/

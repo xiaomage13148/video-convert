@@ -14,13 +14,14 @@ extraResources:
     filter:
       - ffmpeg.exe
       - ffprobe.exe
+      - '*.dll'
+      - ffmpeg-licenses/**/*
   - from: build/icon.png
     to: icon.png
-electronDownload:
-  mirror: https://npmmirror.com/mirrors/electron/
 buildDependenciesFromSource: false
 win:
   icon: build/icon.ico
+  artifactName: Video-Convert-Pro-${version}-win-${arch}-Setup.${ext}
   target:
     - nsis
 nsis:
