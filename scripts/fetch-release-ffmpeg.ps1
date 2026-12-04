@@ -12,7 +12,7 @@ $sourceName = "tas-ffmpeg-$version-corresponding-source.tar.xz"
 
 function Get-VerifiedAsset($name, $sha256, $directory) {
   $archive = Join-Path $directory $name
-  & (Get-Command curl -CommandType Application).Source --fail --location --retry 3 --max-time 600 --silent --show-error --output $archive "$baseUrl/$name"
+  & (Get-Command curl -CommandType Application -TotalCount 1).Source --fail --location --retry 3 --max-time 600 --silent --show-error --output $archive "$baseUrl/$name"
   if ($LASTEXITCODE -ne 0) { throw "Could not download $name" }
   if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $sha256) {
     throw "SHA-256 mismatch for $name"
